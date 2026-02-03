@@ -1,0 +1,67 @@
+# strategist-cronjob.yaml
+
+# First, define the identity (ServiceAccount) for our strategist.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: strategist-sa
+  namespace: default # We'll run the strategist in the default namespace
+
+---
+
+# Next, define a ClusterRole that grants permissions across the whole cluster.
+# This allows one strategist to manage services in multiple namespaces.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: knative-service-editor-global
+rules:
+- apiGroups: ["serving.knative.dev"] # CORRECTED API GROUP
+  resources: ["services"]
+  verbs: ["get", "list", "patch", "watch"]
+- apiGroups: [""] # Core API group for pods
+  resources: ["pods"]
+  verbs: ["list"] # Permission to list pods
+
+---
+
+# Now, bind the ClusterRole to the ServiceAccount.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: strategist-global-binding
+subjects:
+- kind: ServiceAccount
+  name: strategist-sa
+  namespace: default
+roleRef:
+  kind: ClusterRole
+  name: knative-service-editor-global
+  apiGroup: rbac.authorization.k8s.io
+
+---
+
+# Finally, define the CronJob itself.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hibernation-strategist
+  namespace: default
+spec:
+  # Run this job every 5 minutes for testing.
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          # Use the ServiceAccount we created above.
+          serviceAccountName: strategist-sa
+          containers:
+          - name: strategist
+            # IMPORTANT: We will build and push a v2 of our image.
+            image: docker.io/adityakothapalli23/hibernation-strategist:v12
+            imagePullPolicy: Always
+            env:
+            - name: TARGET_NAMESPACE
+              value: "default" # Tell the script which namespace to scan
+          restartPolicy: OnFailure

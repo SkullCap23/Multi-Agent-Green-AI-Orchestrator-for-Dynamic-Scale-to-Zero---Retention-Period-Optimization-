@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Orchestrator Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 2em;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #10b981;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-left: 15px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .agent-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background: #f3f4f6;
+            border-radius: 5px;
+        }
+        
+        .agent-name {
+            font-weight: bold;
+        }
+        
+        .trust-score {
+            font-size: 1.2em;
+            color: #667eea;
+        }
+        
+        .trust-bar {
+            width: 100px;
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-left: 10px;
+        }
+        
+        .trust-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #667eea);
+            transition: width 0.3s ease;
+        }
+        
+        .blackboard-messages {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .message {
+            padding: 10px;
+            margin: 8px 0;
+            border-left: 4px solid #667eea;
+            background: white;
+            border-radius: 4px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .agent-badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .agent-Traffic { background: #dbeafe; color: #1e40af; }
+        .agent-Business { background: #fef3c7; color: #92400e; }
+        .agent-Cost { background: #d1fae5; color: #065f46; }
+        .agent-Security { background: #fee2e2; color: #991b1b; }
+        .agent-Master { background: #e9d5ff; color: #6b21a8; }
+        .agent-System { background: #e5e7eb; color: #374151; }
+        
+        .message-type {
+            font-size: 0.8em;
+            color: #6b7280;
+        }
+        
+        .message-content {
+            color: #374151;
+            font-size: 0.9em;
+        }
+        
+        .trust-evolution {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .trust-label {
+            flex: 0 0 120px;
+            font-weight: 600;
+        }
+        
+        .trust-bar-container {
+            flex: 1;
+            position: relative;
+        }
+        
+        .trust-value {
+            position: absolute;
+            right: -45px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .history-item {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f9fafb;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+        
+        .timestamp {
+            font-size: 0.85em;
+            color: #6b7280;
+        }
+        
+        .recommendation {
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff7ed;
+            border-radius: 5px;
+        }
+        
+        .risk-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .risk-LOW { background: #d1fae5; color: #065f46; }
+        .risk-MEDIUM { background: #fef3c7; color: #92400e; }
+        .risk-HIGH { background: #fee2e2; color: #991b1b; }
+        
+        button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #5568d3;
+        }
+        
+        #blackboard {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .message {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        
+        .msg-PROPOSAL { background: #dbeafe; border-left: 3px solid #3b82f6; }
+        .msg-CRITIQUE { background: #fef3c7; border-left: 3px solid #f59e0b; }
+        .msg-VOTE { background: #d1fae5; border-left: 3px solid #10b981; }
+        .msg-FINAL { background: #e9d5ff; border-left: 3px solid #9333ea; }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6b7280;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #374151;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI Orchestrator Dashboard <span class="status-badge" id="systemStatus">Loading...</span></h1>
+            <p>Multi-Agent Kubernetes Timeout Management System</p>
+        </header>
+        
+        <div class="grid">
+            <!-- Agent Status Board -->
+            <div class="card">
+                <h2>📊 Agent Status</h2>
+                <div id="agentStatus" class="loading">Loading agents...</div>
+            </div>
+            
+            <!-- UEBA Trust Scores -->
+            <div class="card">
+                <h2>🎯 UEBA Trust Scores</h2>
+                <div id="trustScores" class="loading">Loading trust scores...</div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <h2>⚡ Quick Actions</h2>
+                <button onclick="runDemoAnalysis()">Run Demo Analysis</button>
+                <button onclick="refreshDashboard()">Refresh Dashboard</button>
+                <button onclick="showAnalysisForm()">New Analysis</button>
+            </div>
+        </div>
+        
+        <!-- Analysis Form (Hidden by default) -->
+        <div class="card" id="analysisForm" style="display: none;">
+            <h2>🔍 New Service Analysis</h2>
+            <div class="form-group">
+                <label>Service Name:</label>
+                <input type="text" id="serviceName" value="sample-hibernator-app">
+            </div>
+            <div class="form-group">
+                <label>Namespace:</label>
+                <input type="text" id="namespace" value="default">
+            </div>
+            <div class="form-group">
+                <label>Performance Sensitivity:</label>
+                <select id="perfSensitivity">
+                    <option value="low">Low</option>
+                    <option value="normal">Normal</option>
+                    <option value="high" selected>High</option>
+                    <option value="critical">Critical</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Service Tier:</label>
+                <select id="serviceTier">
+                    <option value="basic">Basic</option>
+                    <option value="standard">Standard</option>
+                    <option value="premium" selected>Premium</option>
+                    <option value="enterprise">Enterprise</option>
+                </select>
+            </div>
+            <button onclick="submitAnalysis()">Analyze (Demo Mode)</button>
+            <button onclick="hideAnalysisForm()">Cancel</button>
+            <div id="analysisResult" style="margin-top: 15px;"></div>
+        </div>
+        
+        <!-- Recent Analyses -->
+        <div class="card">
+            <h2>📋 Recent Analyses</h2>
+            <div id="historyList" class="loading">Loading history...</div>
+        </div>
+        
+        <!-- Blackboard Messages -->
+        <div class="card">
+            <h2>💬 Agent Communication (Blackboard)</h2>
+            <p style="color: #6b7280; font-size: 0.9em; margin-bottom: 10px;">
+                Real-time messages exchanged between agents during analysis
+            </p>
+            <div id="blackboard" class="blackboard-messages">
+                <div class="loading">No active communications</div>
+            </div>
+        </div>
+        
+        <!-- Trust Score Evolution -->
+        <div class="card">
+            <h2>📈 Trust Score Evolution</h2>
+            <p style="color: #6b7280; font-size: 0.9em; margin-bottom: 10px;">
+                UEBA scores update based on outcome feedback after execution
+            </p>
+            <div id="trustEvolution" class="trust-evolution">
+                <div class="loading">Loading trust evolution...</div>
+            </div>
+        </div>
+        
+        <!-- Latest Analysis Details -->
+        <div class="card" id="latestAnalysisCard" style="display: none;">
+            <h2>🔍 Latest Analysis Details</h2>
+            <div id="latestAnalysis"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Use relative URL so it works with port-forward and web preview
+        const API_URL = window.location.origin;
+        
+        async function fetchData(endpoint) {
+            const response = await fetch(`${API_URL}${endpoint}`);
+            return await response.json();
+        }
+        
+        async function postData(endpoint, data) {
+            const response = await fetch(`${API_URL}${endpoint}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            return await response.json();
+        }
+        
+        async function refreshDashboard() {
+            await Promise.all([
+                loadSystemStatus(),
+                loadAgentStatus(),
+                loadHistory()
+            ]);
+        }
+        
+        async function loadSystemStatus() {
+            const data = await fetchData('/');
+            document.getElementById('systemStatus').textContent = data.status.toUpperCase();
+            document.getElementById('systemStatus').style.background = 
+                data.status === 'operational' ? '#10b981' : '#ef4444';
+        }
+        
+        async function loadAgentStatus() {
+            const data = await fetchData('/api/v1/agents/status');
+            const container = document.getElementById('agentStatus');
+            const trustContainer = document.getElementById('trustScores');
+            
+            container.innerHTML = '';
+            trustContainer.innerHTML = '';
+            
+            data.agents.forEach(agent => {
+                // Agent status
+                const statusDiv = document.createElement('div');
+                statusDiv.className = 'agent-status';
+                statusDiv.innerHTML = `
+                    <span class="agent-name">${agent.name}</span>
+                    <span class="trust-score">${(agent.trust * 100).toFixed(1)}%</span>
+                `;
+                container.appendChild(statusDiv);
+                
+                // Trust bar
+                const trustDiv = document.createElement('div');
+                trustDiv.className = 'agent-status';
+                trustDiv.innerHTML = `
+                    <span>${agent.name}</span>
+                    <div class="trust-bar">
+                        <div class="trust-fill" style="width: ${agent.trust * 100}%"></div>
+                    </div>
+                `;
+                trustContainer.appendChild(trustDiv);
+            });
+        }
+        
+        async function loadHistory() {
+            const data = await fetchData('/api/v1/history');
+            const container = document.getElementById('historyList');
+            
+            if (!data.history || data.history.length === 0) {
+                container.innerHTML = '<p class="loading">No analyses yet</p>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            data.history.slice(0, 5).forEach(item => {
+                const historyDiv = document.createElement('div');
+                historyDiv.className = 'history-item';
+                historyDiv.innerHTML = `
+                    <div><strong>${item.service}</strong> <span class="timestamp">${new Date(item.timestamp).toLocaleString()}</span></div>
+                    <div class="recommendation">
+                        <div>Recommended: <strong>${item.recommended_timeout}s</strong> 
+                        (confidence: ${(item.confidence * 100).toFixed(0)}%)
+                        <span class="risk-badge risk-${item.risk_level}">${item.risk_level}</span>
+                        </div>
+                        ${item.execution_status === 'success' ? 
+                            `<div style="margin-top: 5px; color: #10b981;">✓ Executed: ${item.old_timeout}s → ${item.new_timeout}s</div>` : 
+                            ''}
+                    </div>
+                `;
+                container.appendChild(historyDiv);
+            });
+        }
+        
+        async function runDemoAnalysis() {
+            const result = await postData('/api/v1/analyze-service', {
+                service_name: 'sample-hibernator-app',
+                namespace: 'default',
+                analysis_window_hours: 2,
+                business_context: {
+                    performance_sensitivity: 'high',
+                    service_tier: 'premium',
+                    notes: 'Dashboard test'
+                }
+            });
+            
+            alert(`✅ Real AI Analysis complete!\nID: ${result.analysis_id}\nRecommended timeout: ${result.recommendation.recommended_timeout_sec}s\nBlackboard messages: ${result.blackboard_log.length}`);
+            refreshDashboard();
+        }
+        
+        function showAnalysisForm() {
+            document.getElementById('analysisForm').style.display = 'block';
+        }
+        
+        function hideAnalysisForm() {
+            document.getElementById('analysisForm').style.display = 'none';
+            document.getElementById('analysisResult').innerHTML = '';
+        }
+        
+        async function submitAnalysis() {
+            const serviceName = document.getElementById('serviceName').value;
+            const namespace = document.getElementById('namespace').value;
+            const perfSensitivity = document.getElementById('perfSensitivity').value;
+            const serviceTier = document.getElementById('serviceTier').value;
+            
+            const resultDiv = document.getElementById('analysisResult');
+            resultDiv.innerHTML = '<p class="loading">Analyzing...</p>';
+            
+            try {
+                const result = await postData('/api/v1/analyze-service', {
+                    service_name: serviceName,
+                    namespace: namespace,
+                    analysis_window_hours: 2,
+                    business_context: {
+                        performance_sensitivity: perfSensitivity,
+                        service_tier: serviceTier,
+                        notes: 'Dashboard submission'
+                    }
+                });
+                
+                resultDiv.innerHTML = `
+                    <div class="recommendation">
+                        <h3>✅ Analysis Complete</h3>
+                        <p><strong>Analysis ID:</strong> ${result.analysis_id}</p>
+                        <p><strong>Recommended Timeout:</strong> ${result.recommendation.recommended_timeout_sec}s</p>
+                        <p><strong>Confidence:</strong> ${(result.recommendation.confidence * 100).toFixed(0)}%</p>
+                        <p><strong>Risk Level:</strong> <span class="risk-badge risk-${result.recommendation.risk_level}">${result.recommendation.risk_level}</span></p>
+                        <p><strong>Agent Messages:</strong> ${result.blackboard_log ? result.blackboard_log.length : 0} communications</p>
+                        <button onclick="approveAnalysis('${result.analysis_id}')">Approve & Execute</button>
+                    </div>
+                `;
+                
+                // Show latest analysis details with blackboard
+                if (result.blackboard_log && result.blackboard_log.length > 0) {
+                    displayLatestAnalysis(result);
+                }
+                
+                refreshDashboard();
+            } catch (error) {
+                resultDiv.innerHTML = `<p style="color: #ef4444;">Error: ${error.message}</p>`;
+            }
+        }
+        
+        async function approveAnalysis(analysisId) {
+            await postData(`/api/v1/approve-decision/${analysisId}`, {
+                approver: 'dashboard-user',
+                action: 'APPROVE',
+                comments: 'Approved via dashboard'
+            });
+            
+            const execResult = await postData(`/api/v1/execute/${analysisId}`, {});
+            
+            alert(`✅ Executed!\nOld: ${execResult.old_timeout_sec}s\nNew: ${execResult.new_timeout_sec}s`);
+            hideAnalysisForm();
+            refreshDashboard();
+        }
+        
+        async function displayBlackboardMessages() {
+            // Get the latest analysis from history
+            const historyData = await fetchData('/api/v1/history');
+            const blackboard = document.getElementById('blackboard');
+            
+            if (!historyData.history || historyData.history.length === 0) {
+                blackboard.innerHTML = '<div class="loading">No analyses yet - run an analysis to see agent communications</div>';
+                return;
+            }
+            
+            const latest = historyData.history[0];
+            const messages = latest.blackboard_log || [];
+            
+            if (messages.length === 0) {
+                blackboard.innerHTML = '<div class="loading">No messages in latest analysis</div>';
+                return;
+            }
+            
+            // Display analysis info and messages
+            const analysisInfo = `
+                <div style="background: #f3f4f6; padding: 10px; border-radius: 6px; margin-bottom: 10px;">
+                    <strong>Latest Analysis:</strong> ${latest.service} 
+                    <span style="color: #6b7280; font-size: 0.9em;">(${new Date(latest.timestamp).toLocaleString()})</span>
+                    <br><strong>${messages.length} messages</strong> exchanged
+                </div>
+            `;
+            
+            const messageHTML = messages.map(msg => {
+                const agentClass = msg.agent || 'System';
+                return `
+                    <div class="message">
+                        <div class="message-header">
+                            <span class="agent-badge agent-${agentClass}">${msg.agent || 'System'}</span>
+                            <span class="message-type">${msg.type}</span>
+                            <span class="timestamp">${new Date(msg.timestamp).toLocaleTimeString()}</span>
+                        </div>
+                        <div class="message-content">${msg.content}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            blackboard.innerHTML = analysisInfo + messageHTML;
+        }
+        
+        async function displayTrustEvolution() {
+            // Get historical trust scores from agent status
+            const agentData = await fetchData('/api/v1/agents/status');
+            const historyData = await fetchData('/api/v1/history');
+            const trustDiv = document.getElementById('trustEvolution');
+            
+            if (!agentData.agents || agentData.agents.length === 0) {
+                trustDiv.innerHTML = '<div class="loading">Loading agent data...</div>';
+                return;
+            }
+            
+            // Get trust score history (if available from past analyses)
+            const trustHistory = agentData.agents.map(agent => {
+                return `
+                    <div class="trust-item">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                            <span class="agent-badge agent-${agent.name.split('Agent')[0]}">${agent.name}</span>
+                            <span class="trust-value" style="font-weight: bold;">${(agent.trust * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="trust-bar-container">
+                            <div class="trust-bar">
+                                <div class="trust-fill agent-${agent.name.split('Agent')[0]}" 
+                                     style="width: ${agent.trust * 100}%; background: ${getTrustColor(agent.trust)};">
+                                </div>
+                            </div>
+                        </div>
+                        <div style="font-size: 0.85em; color: #6b7280; margin-top: 3px;">
+                            Success: +0.05 (diminishing) | Failure: -0.1 (proportional)
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            const statsHTML = `
+                <div style="background: #f3f4f6; padding: 10px; border-radius: 6px; margin-bottom: 10px;">
+                    <strong>Total Analyses:</strong> ${historyData.history ? historyData.history.length : 0}<br>
+                    <strong>Trust Update Rules:</strong> Outcome feedback adjusts UEBA scores after execution
+                </div>
+            `;
+            
+            trustDiv.innerHTML = statsHTML + trustHistory;
+        }
+        
+        function getTrustColor(trust) {
+            if (trust >= 0.9) return '#10b981'; // green
+            if (trust >= 0.8) return '#3b82f6'; // blue
+            if (trust >= 0.7) return '#f59e0b'; // yellow
+            return '#ef4444'; // red
+        }
+        
+        function displayLatestAnalysis(result) {
+            const card = document.getElementById('latestAnalysisCard');
+            const content = document.getElementById('latestAnalysis');
+            
+            const messageHTML = result.blackboard_log.map(msg => {
+                const agentClass = msg.agent || 'System';
+                return `
+                    <div class="message" style="margin-bottom: 8px;">
+                        <div class="message-header">
+                            <span class="agent-badge agent-${agentClass}">${msg.agent || 'System'}</span>
+                            <span class="message-type">${msg.type}</span>
+                            <span class="timestamp">${new Date(msg.timestamp).toLocaleTimeString()}</span>
+                        </div>
+                        <div class="message-content">${msg.content}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            content.innerHTML = `
+                <div style="background: #f3f4f6; padding: 10px; border-radius: 6px; margin-bottom: 10px;">
+                    <strong>Service:</strong> ${result.service || 'N/A'}<br>
+                    <strong>Total Messages:</strong> ${result.blackboard_log.length}<br>
+                    <strong>Analysis ID:</strong> ${result.analysis_id}
+                </div>
+                <div class="blackboard-messages" style="max-height: 300px;">
+                    ${messageHTML}
+                </div>
+            `;
+            
+            card.style.display = 'block';
+            
+            // Scroll to the latest analysis
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        async function refreshDashboard() {
+            await Promise.all([
+                loadSystemStatus(),
+                loadAgentStatus(),
+                loadHistory(),
+                displayBlackboardMessages(),
+                displayTrustEvolution()
+            ]);
+        }
+        
+        // Auto-refresh every 30 seconds
+        setInterval(refreshDashboard, 30000);
+        
+        // Initial load
+        refreshDashboard();
+    </script>
+</body>
+</html>

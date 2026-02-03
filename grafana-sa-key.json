@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "our-card-456110-d5",
+  "private_key_id": "92a1a1c36c7264b24ab394c81b41b81f547df5f0",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCh3E5DrENSFLpG\nYk0rPqpjwQhdB5wIRkWnPc3TNTkNgbXeN7emnexGj6Xb5HMQNbGxzRdZb2t7McAK\nwD0+9duP716IxARtL+ns85je4o4+Xq5Q1Dohjo/G6hPyzBKJmak6dAqkS6api/EU\ns9Asp85XQ1pZl1pl5u4kIbc9I4s1rf5KG6Nu8iM8kvWZMahPU8TWDqIH1EPFo9wP\nnghNAfqpsH9srIWs/zuJyY0m1KUfHc3/oxL5iWEvvXZNr8kx2mMZQUo6zXCPqvf1\nCsRtC0Zq5Q8WJGeTfZuHBsQ7sbRFrsFoIN/LIv/qYBV2iiQCpaKQe6iFpjw/4Wql\nypctiE/nAgMBAAECggEAIWyqlsv0bPdNzioPkH4U1puum/Nt08GbMaGQJuznNrRR\n960e1h/ngly4nfOLlU3ZP4PALh5Vni+UXkP7gcxohk0igvCjj16lGmLlbyVuxU9t\nBNEGnhZf924wJ2Pf8h1StnjvF6VtqbZ11tYZB5exgxCsEDMynjd1du2ldtEntrI+\nkZxiqDlJsy+gMkAMtx+Iz6XIO/qjnNkwOyhSZWFtNYqrENWy6MKRw7LmCw9okmt6\n6P10wFNcICtHMLKh4QgLTCvHpIiPAWUS4jyZL8VPQKIHpJuHC+JXt/kTZGt3/Yrx\nz39STn3oFpRch1Nm3too3m/0VjgqIdG927Dqd34+NQKBgQDfTnvsSaOT7D8av99t\nbK7DcbxAJZlaTZLM+bZl35HZT3Eiy0esSPQWk6d0IagQnhYjw+khPlInQx5EHRKF\nfeKRtz0GfjuDVuqPKp5rT4+JhLamHxfkBjzerLrRFjeUml4ftcXmtXJjsoRfyE4K\nuhvJ1T8KATXkzDDV2DfZPW2Z8wKBgQC5jtRJlQHMz214KpbZOmQpnQVUhiills8W\neaXkDYSpdDPeSk8cLLIWWABpxgOzN6nE4Ijj9IKgX3jppbx5dZDGroo7PMUCNbul\njXUNCZMF6BiOigOBxnxDtWLNiprP8oj3YL/HuhXDHBwA0irEmdkx9NlQedr0gw+5\nunZ85ZobPQKBgBqTxLwCp61bWMdePsFPRh2M09LupqnQwcATmFnXmgw7IEP73bPr\nmuF1AWEZAF+58PigwIZsXGq/2kJRE3s/2E9vd5vmOj8PgSs471HmTjcXzIVI/hbt\nhyEZfcKU2lidZsZvY/Zpcgvbm1WrCV7Nd7E16CLQshFhHA7XhQ4d+YVxAoGABdXd\nDTdXaCZ5zdahCdHRRpG+kirp6lM0zgMjWWmna2DRJMN3e25YZ2V7Fdh5U1CD0UIy\na+DLntmBxu9EXxl4ZRcmF7jQhUJFVW5+aNuNORlUdF8YvyML02FH6yjZt4JsFkN/\npHtQpeMjak8xsx8Xen+1udcrMJdSjkez5DegQg0CgYEAxoci1arVL7feSoRyDv3W\nwi2XeKJDG8+JLsDydx8kGlA7imMvt64e8j9+ipG0y2Gh0X/YcSgZ8CxwNf61p5kc\ngBXWTcKyEykVTWq20Qyxn/O87huHuRUUyGQP3eoc9L9hD9EdXuFeoPe9MoxcJMpZ\neyFZHGkt3bHbCuxmcU8jDEw=\n-----END PRIVATE KEY-----\n",
+  "client_email": "grafana-sa@our-card-456110-d5.iam.gserviceaccount.com",
+  "client_id": "103734940443384223473",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/grafana-sa%40our-card-456110-d5.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

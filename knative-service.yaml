@@ -1,0 +1,17 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: sample-hibernator-app
+  annotations:
+    hibernation.mycorp.com/mode: "enabled"
+    
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/scale-to-zero-pod-retention-period: "10m"
+    spec:
+      containers:
+        - image: docker.io/adityakothapalli23/scale-to-zero-app:v1
+          ports:
+            - containerPort: 5000

@@ -1,0 +1,208 @@
+import sys
+import os
+import time
+import json
+import subprocess
+from datetime import datetime
+import numpy as np
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
+def run_test_suite():
+    print("HIBERNATOR STRATEGIST DEMONSTRATION")
+    print()
+    
+    print("Running unit tests with unittest...")
+    result = subprocess.run([
+        sys.executable, "test_strategist.py"
+    ], capture_output=True, text=True, cwd=os.path.dirname(os.path.abspath(__file__)))
+    
+    print("TEST SUITE OUTPUT:")
+    print("-" * 40)
+    print(result.stdout)
+    if result.stderr:
+        print("ERRORS:")
+        print(result.stderr)
+    print("-" * 40)
+    
+    return result.returncode == 0
+
+def demonstrate_traffic_patterns():
+    from strategist import calculate_intelligent_timeout, apply_business_modifiers
+    
+    print("\nTRAFFIC PATTERN ANALYSIS DEMONSTRATION")
+    
+    base_time = time.time()
+    
+    patterns = {
+        "E-commerce Peak Hours": {
+            "description": "Regular customer activity every 45 seconds",
+            "timestamps": [base_time + (i * 45) for i in range(15)],
+            "expected_behavior": "Medium timeout for consistent traffic"
+        },
+        
+        "Batch Processing System": {
+            "description": "Hourly batch jobs with 3600 second intervals",
+            "timestamps": [base_time + (i * 3600) for i in range(5)],
+            "expected_behavior": "Long timeout for scheduled workloads"
+        },
+        
+        "Social Media Burst": {
+            "description": "Viral content causing traffic spikes",
+            "timestamps": [
+                base_time, base_time + 1, base_time + 2, base_time + 3, base_time + 5,
+                base_time + 300, base_time + 301, base_time + 302,
+                base_time + 1200, base_time + 1201
+            ],
+            "expected_behavior": "Conservative timeout for unpredictable bursts"
+        },
+        
+        "IoT Sensor Data": {
+            "description": "Consistent sensor readings every 60 seconds",
+            "timestamps": [base_time + (i * 60) for i in range(20)],
+            "expected_behavior": "Predictable timeout for regular intervals"
+        },
+        
+        "Development Environment": {
+            "description": "Sporadic developer testing",
+            "timestamps": [
+                base_time, base_time + 120, base_time + 180, base_time + 900,
+                base_time + 1800, base_time + 2400
+            ],
+            "expected_behavior": "Moderate timeout for irregular usage"
+        }
+    }
+    
+    results = {}
+    
+    for pattern_name, pattern_data in patterns.items():
+        print(f"\nPattern: {pattern_name}")
+        print(f"Description: {pattern_data['description']}")
+        print(f"Expected: {pattern_data['expected_behavior']}")
+        
+        timeout = calculate_intelligent_timeout(pattern_data['timestamps'])
+        results[pattern_name] = timeout
+        
+        print(f"Calculated Timeout: {timeout:.1f} seconds")
+        print("-" * 50)
+    
+    return results
+
+def demonstrate_business_modifiers():
+    from strategist import apply_business_modifiers
+    
+    print("\nBUSINESS MODIFIER DEMONSTRATION")
+    
+    base_timeout = 120
+    
+    business_scenarios = [
+        {
+            "name": "Critical Payment Service",
+            "annotations": {"performance-sensitivity": "critical", "service-tier": "premium"},
+            "description": "Cannot tolerate cold starts during payment processing"
+        },
+        {
+            "name": "Standard Web API",
+            "annotations": {},
+            "description": "Normal service with no special requirements"
+        },
+        {
+            "name": "Background Analytics",
+            "annotations": {"performance-sensitivity": "low", "service-tier": "basic"},
+            "description": "Can tolerate longer cold starts for cost savings"
+        },
+        {
+            "name": "High-Traffic Frontend",
+            "annotations": {"performance-sensitivity": "high"},
+            "description": "User-facing service requiring fast response times"
+        },
+        {
+            "name": "Premium Customer Portal",
+            "annotations": {"service-tier": "premium"},
+            "description": "Premium customers expect better performance"
+        }
+    ]
+    
+    print(f"Base Intelligent Timeout: {base_timeout} seconds")
+    print()
+    
+    for scenario in business_scenarios:
+        final_timeout = apply_business_modifiers(base_timeout, scenario["annotations"])
+        multiplier = final_timeout / base_timeout
+        
+        print(f"Scenario: {scenario['name']}")
+        print(f"Description: {scenario['description']}")
+        print(f"Annotations: {scenario['annotations']}")
+        print(f"Final Timeout: {final_timeout:.1f}s (x{multiplier:.1f})")
+        print("-" * 50)
+
+def demonstrate_edge_cases():
+    from strategist import calculate_intelligent_timeout
+    
+    print("\nEDGE CASE DEMONSTRATION")
+    
+    edge_cases = [
+        {
+            "name": "No Traffic Data",
+            "timestamps": [],
+            "description": "Service with no recorded traffic history"
+        },
+        {
+            "name": "Single Request",
+            "timestamps": [time.time()],
+            "description": "Only one request ever recorded"
+        },
+        {
+            "name": "Microsecond Intervals",
+            "timestamps": [time.time() + (i * 0.001) for i in range(10)],
+            "description": "Extremely high frequency traffic"
+        },
+        {
+            "name": "Hour-Long Gaps",
+            "timestamps": [time.time() + (i * 3600) for i in range(3)],
+            "description": "Very infrequent batch processing"
+        }
+    ]
+    
+    for case in edge_cases:
+        print(f"Case: {case['name']}")
+        print(f"Description: {case['description']}")
+        
+        try:
+            timeout = calculate_intelligent_timeout(case['timestamps'])
+            print(f"Result: {timeout:.1f} seconds")
+            print("Status: Handled successfully")
+        except Exception as e:
+            print(f"Error: {str(e)}")
+            print("Status: Error occurred")
+        
+        print("-" * 50)
+
+def generate_comprehensive_report():
+    print("\nCOMPREHENSIVE STRATEGIST DEMONSTRATION REPORT")
+    
+    print(f"Generated at: {datetime.now().isoformat()}")
+    print()
+    
+    traffic_results = demonstrate_traffic_patterns()
+    demonstrate_business_modifiers()
+    demonstrate_edge_cases()
+    
+    print("\nSUMMARY OF TRAFFIC PATTERN RESULTS:")
+    print("-" * 40)
+    for pattern, timeout in traffic_results.items():
+        print(f"{pattern}: {timeout:.1f}s")
+
+if __name__ == "__main__":
+    print("HIBERNATOR STRATEGIST COMPREHENSIVE DEMONSTRATION")
+    print()
+    
+    success = run_test_suite()
+    
+    if success:
+        print("✓ All tests passed successfully")
+        print()
+        generate_comprehensive_report()
+    else:
+        print("✗ Some tests failed - check output above")
+        sys.exit(1)

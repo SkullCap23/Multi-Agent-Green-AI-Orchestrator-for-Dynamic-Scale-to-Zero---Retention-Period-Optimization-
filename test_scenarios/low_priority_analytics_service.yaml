@@ -1,0 +1,22 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    description: Background analytics can tolerate cold starts
+    performance-sensitivity: low
+    service-tier: basic
+  name: analytics-processor
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/max-scale: '10'
+        autoscaling.knative.dev/min-scale: '0'
+    spec:
+      containers:
+      - env:
+        - name: TARGET
+          value: low_priority_analytics
+        image: gcr.io/cloudrun/hello
+        ports:
+        - containerPort: 8080

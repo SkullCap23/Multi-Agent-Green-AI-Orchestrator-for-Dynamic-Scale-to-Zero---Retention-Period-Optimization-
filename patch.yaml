@@ -1,0 +1,4 @@
+# patch.yaml
+metadata:
+  annotations:
+    cloud.google.com/backend-config: '{"default":"kourier-health-check"}'

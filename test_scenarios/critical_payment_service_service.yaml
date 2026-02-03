@@ -1,0 +1,22 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    description: Payment processing cannot tolerate cold starts
+    performance-sensitivity: critical
+    service-tier: premium
+  name: payment-processor
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/max-scale: '10'
+        autoscaling.knative.dev/min-scale: '0'
+    spec:
+      containers:
+      - env:
+        - name: TARGET
+          value: critical_payment_service
+        image: gcr.io/cloudrun/hello
+        ports:
+        - containerPort: 8080

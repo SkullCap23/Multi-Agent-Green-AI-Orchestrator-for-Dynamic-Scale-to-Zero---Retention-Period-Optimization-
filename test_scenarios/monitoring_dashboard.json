@@ -1,0 +1,47 @@
+{
+  "dashboard": {
+    "title": "Hibernator Strategist Testing Dashboard",
+    "panels": [
+      {
+        "title": "Calculated Timeouts by Service",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "hibernator_strategist_timeout_seconds",
+            "legendFormat": "{{service}}"
+          }
+        ]
+      },
+      {
+        "title": "Traffic Pattern Analysis",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(container_network_receive_bytes_total[5m])",
+            "legendFormat": "Network In"
+          }
+        ]
+      },
+      {
+        "title": "Pod Scaling Events",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "changes(kube_pod_status_phase[10m])",
+            "legendFormat": "{{pod}}"
+          }
+        ]
+      },
+      {
+        "title": "Business Rule Applications",
+        "type": "table",
+        "targets": [
+          {
+            "expr": "hibernator_strategist_business_modifiers",
+            "legendFormat": "{{service}} - {{modifier}}"
+          }
+        ]
+      }
+    ]
+  }
+}

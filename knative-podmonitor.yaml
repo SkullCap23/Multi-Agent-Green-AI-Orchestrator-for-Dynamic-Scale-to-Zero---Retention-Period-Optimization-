@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: knative-serving-pods
+  # We will create this in the MONITORING namespace
+  # so it lives alongside Prometheus.
+  namespace: monitoring
+  labels:
+    # THIS IS THE MISSING PIECE.
+    # This label tells our Prometheus instance that it should pay attention to this monitor.
+    release: prometheus
+spec:
+  # This section tells the monitor WHICH pods to look for.
+  # We are telling it to look for pods inside the 'knative-serving' namespace.
+  namespaceSelector:
+    matchNames:
+      - knative-serving
+  # And within that namespace, find pods that have a label 'app' with one of these values.
+  selector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - activator
+          - autoscaler
+          - controller
+          - webhook
+  podMetricsEndpoints:
+  # This tells Prometheus WHICH port and path to scrape on the pods it finds.
+  - port: http-metrics
+    path: /metrics
+    interval: 15s
